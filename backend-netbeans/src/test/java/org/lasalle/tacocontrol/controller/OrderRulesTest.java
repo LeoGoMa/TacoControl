@@ -59,6 +59,8 @@ class OrderRulesTest {
         assertEquals("id es obligatorio y debe ser un UUID", OrderRules.validar(req));
         req.setId("abc");
         assertEquals("id es obligatorio y debe ser un UUID", OrderRules.validar(req));
+        req.setId("1-2-3-4-5");
+        assertEquals("id es obligatorio y debe ser un UUID", OrderRules.validar(req));
     }
 
     @Test
@@ -80,6 +82,7 @@ class OrderRulesTest {
     @Test
     void validarRechazaProductIdInvalido() {
         assertEquals("productId inválido: xyz", OrderRules.validar(pedido("Mesa 3", item("xyz", 1))));
+        assertEquals("productId inválido: 1-2-3-4-5", OrderRules.validar(pedido("Mesa 3", item("1-2-3-4-5", 1))));
         assertEquals("productId inválido: null", OrderRules.validar(pedido("Mesa 3", item(null, 1))));
         assertEquals("productId inválido: null", OrderRules.validar(new NewOrderRequest(ID_PEDIDO, "Mesa 3", Collections.singletonList(null))));
     }

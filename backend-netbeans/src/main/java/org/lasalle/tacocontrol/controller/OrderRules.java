@@ -24,7 +24,7 @@ public class OrderRules {
             return "id es obligatorio y debe ser un UUID";
         }
         String cliente = normalizarCliente(req.getCustomerName());
-        // Postgres cuenta caracteres, no unidades UTF-16: un emoji vale uno
+        // Postgres cuenta code points, no unidades UTF-16
         if (cliente != null && cliente.codePointCount(0, cliente.length()) > 60) {
             return "customerName no puede exceder 60 caracteres";
         }
@@ -97,8 +97,8 @@ public class OrderRules {
             return false;
         }
         try {
-            UUID.fromString(texto);
-            return true;
+            // fromString acepta formas cortas como "1-2-3-4-5"; solo vale la forma canónica
+            return UUID.fromString(texto).toString().equalsIgnoreCase(texto);
         } catch (IllegalArgumentException e) {
             return false;
         }
