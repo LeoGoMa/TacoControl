@@ -56,6 +56,35 @@ class Health(unittest.TestCase):
         self.assertIn("error", cuerpo)
 
 
+PASTOR = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b01"
+
+
+class Productos(unittest.TestCase):
+
+    def test_lista_activos_ordenados(self):
+        estado, cuerpo = get("/api/products")
+        self.assertEqual(estado, 200)
+        self.assertEqual([p["name"] for p in cuerpo], ["Bistec", "Pastor", "Suadero"])
+        self.assertEqual([p["priceCents"] for p in cuerpo], [2200, 1800, 2000])
+        self.assertTrue(all(p["isActive"] is True for p in cuerpo))
+
+    def test_detalle_por_id(self):
+        estado, cuerpo = get("/api/products/" + PASTOR)
+        self.assertEqual(estado, 200)
+        self.assertEqual(cuerpo["name"], "Pastor")
+        self.assertEqual(cuerpo["priceCents"], 1800)
+
+    def test_detalle_inexistente_404(self):
+        estado, cuerpo = get("/api/products/" + nuevo_id())
+        self.assertEqual(estado, 404)
+        self.assertIn("error", cuerpo)
+
+    def test_detalle_id_invalido_400(self):
+        estado, cuerpo = get("/api/products/abc")
+        self.assertEqual(estado, 400)
+        self.assertIn("error", cuerpo)
+
+
 if __name__ == "__main__":
     BASE_URL = sys.argv[1].rstrip("/")
     unittest.main(argv=[sys.argv[0]] + sys.argv[2:])
