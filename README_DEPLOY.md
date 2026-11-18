@@ -76,7 +76,7 @@ La llave se queda registrada hasta la limpieza del paso 4 y se quita al final.
 
 ## 3. Desplegar y publicar
 
-`backend-netbeans/.gitignore` excluye `.env` y `target/`. `railway up` respeta `.gitignore` (solo `--no-gitignore` lo apaga), así que el `.env` local no se sube. Además, el `Dockerfile` solo copia `pom.xml` y `src`.
+`backend-netbeans/.railwayignore` excluye `.env` y `target/` de lo que sube `railway up`, aunque la carpeta no sea un repo de git (por ejemplo, la copia del zip). `.gitignore` excluye lo mismo, y `railway up` también lo respeta. Además, el `Dockerfile` solo copia `pom.xml` y `src`.
 
 ```bash
 railway up --service api --ci
