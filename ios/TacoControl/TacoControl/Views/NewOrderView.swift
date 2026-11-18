@@ -89,6 +89,7 @@ struct NewOrderView: View {
                     Button("Cancelar") {
                         dismiss()
                     }
+                    .disabled(vm.cargando)
                 }
             }
             .onAppear {
@@ -98,6 +99,8 @@ struct NewOrderView: View {
         }
         // La hoja es otra presentación y puede no heredar el modo claro de HomeView
         .preferredColorScheme(.light)
+        // Si se cierra mientras guarda, el pedido pudo llegar al servidor sin que la app lo sepa
+        .interactiveDismissDisabled(vm.cargando)
     }
 
     private func agregar() {

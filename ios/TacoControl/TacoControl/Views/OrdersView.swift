@@ -68,7 +68,8 @@ struct OrdersView: View {
                     .accessibilityLabel("Nuevo pedido")
                 }
             }
-            .sheet(isPresented: $mostrarNuevo) {
+            // Si se perdió la respuesta al guardar, la recarga muestra el pedido que sí llegó
+            .sheet(isPresented: $mostrarNuevo, onDismiss: { Task { await vm.cargar(context: context) } }) {
                 NewOrderView(vm: vm)
             }
         }
