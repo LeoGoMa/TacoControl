@@ -1,0 +1,9 @@
+.superpowers/
+backend-netbeans/target/
+backend-netbeans/nbproject/private/
+backend-netbeans/nb-configuration.xml
+.env
+*.env
+!.env.example
+.DS_Store
+xcuserdata/
