@@ -3,6 +3,7 @@ package org.lasalle.tacocontrol.rest;
 import com.google.gson.JsonParseException;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -56,6 +57,36 @@ public class OrderRest {
         } catch (Exception e) {
             e.printStackTrace();
             return Respuestas.error(Response.Status.INTERNAL_SERVER_ERROR, "No se pudieron consultar los pedidos");
+        }
+    }
+
+    @Path("{id}/status")
+    @PATCH
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response cambiarEstado(@PathParam("id") String id, String cuerpo) {
+        if (!OrderRules.esUuid(id)) {
+            return Respuestas.error(Response.Status.BAD_REQUEST, "id inválido");
+        }
+        String estado;
+        try {
+            Order cambio = Respuestas.GSON.fromJson(cuerpo, Order.class);
+            estado = cambio == null ? null : cambio.getStatus();
+        } catch (JsonParseException e) {
+            estado = null;
+        }
+        if (!"pending".equals(estado) && !"delivered".equals(estado)) {
+            return Respuestas.error(Response.Status.BAD_REQUEST, "status debe ser pending o delivered");
+        }
+        try {
+            Order pedido = new OrderController().cambiarEstado(UUID.fromString(id), estado);
+            if (pedido == null) {
+                return Respuestas.error(Response.Status.NOT_FOUND, "Pedido no encontrado");
+            }
+            return Respuestas.ok(pedido);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Respuestas.error(Response.Status.INTERNAL_SERVER_ERROR, "No se pudo cambiar el estado del pedido");
         }
     }
 

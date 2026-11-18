@@ -60,6 +60,19 @@ public class OrderController {
         }
     }
 
+    public Order cambiarEstado(UUID id, String estado) throws SQLException {
+        // Si ya estaba entregado no se toca, así conserva su delivered_at y no cuenta doble en ventas
+        String sql = "delivered".equals(estado)
+                ? "UPDATE orders SET status = 'delivered', delivered_at = now() WHERE id = ? AND status <> 'delivered';"
+                : "UPDATE orders SET status = 'pending', delivered_at = NULL WHERE id = ?;";
+        try (Connection conn = new ConnectionPostgres().open();
+                PreparedStatement pstm = conn.prepareStatement(sql)) {
+            pstm.setObject(1, id);
+            pstm.executeUpdate();
+        }
+        return getPedido(id);
+    }
+
     private List<Order> consultar(String filtro, Object valor) throws SQLException {
         Map<UUID, Order> pedidos = new LinkedHashMap<>();
         ZoneId zona = BusinessTime.zona();

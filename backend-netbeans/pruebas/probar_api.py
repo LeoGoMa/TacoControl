@@ -1,10 +1,13 @@
 # Uso: python pruebas/probar_api.py BASE_URL [args de unittest]
 import json
 import sys
+import time
 import unittest
 import urllib.error
 import urllib.request
 import uuid
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 BASE_URL = ""
 
@@ -219,6 +222,71 @@ class Pedidos(unittest.TestCase):
     def test_tipo_de_contenido_incorrecto_415(self):
         estado, respuesta = post("/api/orders", cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 1)]), tipo="text/plain")
         self.assertEqual(estado, 415)
+        self.assertIn("error", respuesta)
+
+
+class EstadoYVentas(unittest.TestCase):
+
+    def setUp(self):
+        self.v0 = self.ventas()
+
+    def ventas(self):
+        estado, ventas = get("/api/sales/today")
+        self.assertEqual(estado, 200, ventas)
+        return ventas
+
+    def crear(self, cliente):
+        estado, pedido = post("/api/orders", cuerpo(nuevo_id(), CLIENTE + " " + cliente, [(PASTOR, 2), (BISTEC, 1)]))
+        self.assertEqual(estado, 201, pedido)
+        self.assertEqual(pedido["totalCents"], 5800)
+        return pedido
+
+    def cambiar(self, id_pedido, status):
+        estado, pedido = patch("/api/orders/" + id_pedido + "/status", {"status": status})
+        self.assertEqual(estado, 200, pedido)
+        self.assertEqual(pedido["status"], status)
+        return pedido
+
+    def assertVentas(self, pedidos, total):
+        ventas = self.ventas()
+        self.assertEqual(ventas["deliveredOrders"], self.v0["deliveredOrders"] + pedidos)
+        self.assertEqual(ventas["totalCents"], self.v0["totalCents"] + total)
+
+    def test_entregar_suma_a_ventas_una_sola_vez(self):
+        pedido = self.crear("entregar")
+        entregado = self.cambiar(pedido["id"], "delivered")
+        self.assertIsNotNone(entregado["deliveredAt"])
+        self.assertVentas(1, 5800)
+        # deliveredAt va sin fracciones; sin esperar, un delivered_at reescrito se vería igual
+        time.sleep(1.1)
+        otra_vez = self.cambiar(pedido["id"], "delivered")
+        self.assertEqual(otra_vez["deliveredAt"], entregado["deliveredAt"])
+        self.assertVentas(1, 5800)
+
+    def test_regresar_a_pendiente_lo_saca_de_ventas(self):
+        pedido = self.crear("regresar")
+        self.cambiar(pedido["id"], "delivered")
+        regresado = self.cambiar(pedido["id"], "pending")
+        self.assertIsNone(regresado["deliveredAt"])
+        self.assertVentas(0, 0)
+
+    def test_ventas_formato(self):
+        hoy = datetime.now(ZoneInfo("America/Mexico_City")).date().isoformat()
+        self.assertEqual(self.v0["date"], hoy)
+        self.assertEqual(self.v0["timeZone"], "America/Mexico_City")
+
+    def test_estado_invalido_400_y_pedido_inexistente_404(self):
+        ruta = "/api/orders/" + self.crear("estado inválido")["id"] + "/status"
+        for datos in [{"status": "listo"}, {}, {"status": "Delivered"}, {"status": ["delivered"]}, "", "null", "{", "[]"]:
+            with self.subTest(cuerpo=datos):
+                estado, respuesta = patch(ruta, datos)
+                self.assertEqual(estado, 400, respuesta)
+                self.assertEqual(respuesta, {"error": "status debe ser pending o delivered"})
+        estado, respuesta = patch("/api/orders/abc/status", {"status": "delivered"})
+        self.assertEqual(estado, 400, respuesta)
+        self.assertIn("error", respuesta)
+        estado, respuesta = patch("/api/orders/" + nuevo_id() + "/status", {"status": "delivered"})
+        self.assertEqual(estado, 404, respuesta)
         self.assertIn("error", respuesta)
 
 
