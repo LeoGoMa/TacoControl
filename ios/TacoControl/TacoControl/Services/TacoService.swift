@@ -70,12 +70,16 @@ final class TacoService {
             if let respuesta = try? decoder.decode(RespuestaError.self, from: data) {
                 throw ErrorAPI.servidor(respuesta.error)
             }
-            throw ErrorAPI.respuestaInvalida
+            throw ErrorAPI.servidor("El servidor respondió con el código \(http.statusCode).")
         }
 
-        guard let resultado = try? decoder.decode(T.self, from: data) else {
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            #if DEBUG
+            print("No se pudo leer \(metodo) \(ruta): \(error)")
+            #endif
             throw ErrorAPI.respuestaInvalida
         }
-        return resultado
     }
 }
