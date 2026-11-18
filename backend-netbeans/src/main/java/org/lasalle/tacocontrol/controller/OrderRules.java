@@ -28,6 +28,10 @@ public class OrderRules {
         if (cliente != null && cliente.codePointCount(0, cliente.length()) > 60) {
             return "customerName no puede exceder 60 caracteres";
         }
+        // Postgres no acepta el carácter nulo en un texto y respondería con error 500
+        if (cliente != null && cliente.indexOf('\0') >= 0) {
+            return "customerName contiene un carácter no permitido";
+        }
         if (req.getItems() == null || req.getItems().isEmpty()) {
             return "El pedido debe tener al menos un artículo";
         }
@@ -92,7 +96,7 @@ public class OrderRules {
                 && guardado.equals(recibido);
     }
 
-    private static boolean esUuid(String texto) {
+    public static boolean esUuid(String texto) {
         if (texto == null) {
             return false;
         }

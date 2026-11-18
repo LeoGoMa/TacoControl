@@ -102,6 +102,11 @@ class OrderRulesTest {
     }
 
     @Test
+    void validarRechazaClienteConCaracterNulo() {
+        assertEquals("customerName contiene un carácter no permitido", OrderRules.validar(pedido("Mesa \0 3", item(PASTOR, 1))));
+    }
+
+    @Test
     void normalizarClienteRecortaYVacioEsNull() {
         assertEquals("Mesa 3", OrderRules.normalizarCliente("  Mesa 3 "));
         assertNull(OrderRules.normalizarCliente("   "));
