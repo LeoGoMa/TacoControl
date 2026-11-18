@@ -65,12 +65,13 @@ En orden. Si el paso 1 falla, salta al paso 8.
    - Jala hacia abajo para refrescar en cada pestaña: se ven los datos con el aviso naranja "Sin conexión".
    - En Pedidos, "+", arma un pedido y toca "Guardar pedido": sale en rojo "Sin conexión: no se pudo guardar" y la hoja sigue abierta. No la cierres.
    - Enciende el Wi-Fi, espera unos segundos y toca "Guardar pedido" otra vez: se crea **un solo** pedido, sin duplicado en la lista.
-7. **"Solo pendientes":** actívalo en Pedidos. El pedido entregado desaparece y queda el del paso 6.
+7. **"Solo pendientes":** actívalo en Pedidos. El pedido entregado desaparece y queda, al menos, el del paso 6.
 8. **Si hay errores de compilación:**
    - `Cmd+5` (Issue Navigator), clic en la lista, `Cmd+A`, `Cmd+C` y pégalo en `errores_xcode.txt`. En TextEdit, antes de guardar, `Cmd+Shift+T` lo convierte a texto normal.
    - Si la app corre pero algo no carga, copia también la consola de Xcode (`Cmd+Shift+Y` para verla; clic, `Cmd+A`, `Cmd+C`) y pégala en el mismo archivo. En Debug, la app escribe ahí los errores al leer el JSON ("No se pudo leer ...").
    - Si algo no se deja copiar, toma una captura de pantalla (`Cmd+Shift+4`).
-   - Trae el archivo de vuelta: guárdalo en la raíz del repo y haz push (`git add errores_xcode.txt`, `git commit -m "Errores de Xcode"`, `git push`), o pásalo por USB.
+   - Trae el archivo de vuelta por USB (o cualquier copia: correo o nube).
+   - Solo si clonaste con git, también puedes hacer push. Antes, en la carpeta del repo, corre `git config user.name "LeoGoMa"` y `git config user.email "<tu correo de GitHub, el mismo de la PC>"` para que el commit salga a tu nombre. Al hacer push, git pide como contraseña un token que hay que crear antes desde la PC (GitHub → Settings → Developer settings → Personal access tokens, permiso `repo`).
 9. **Capturas para la entrega:** en el simulador, `Cmd+S` guarda una captura en el Escritorio. Toma las 3 pestañas (Menú, Pedidos y Ventas); de paso, el detalle de un pedido y la hoja de nuevo pedido.
 
 ## 5. Checklist de la rúbrica
@@ -83,7 +84,7 @@ Las rutas de la app son relativas a `ios/TacoControl/TacoControl/`.
 | Detalle desde una lista | `Views/MenuView.swift` → `Views/ProductDetailView.swift`; `Views/OrdersView.swift` → `Views/OrderDetailView.swift` |
 | Flujo modal para agregar un registro | `Views/NewOrderView.swift`, abierta con `.sheet` desde `Views/OrdersView.swift` |
 | 3 o más componentes reutilizables | `Views/Components/`: `ProductRowView`, `OrderCardView`, `PrimaryActionButton`, `SummaryMetricCard` y `AvisoSinConexion` |
-| `Text` e `Image` | En todas las vistas (íconos SF Symbols), por ejemplo `Views/MenuView.swift` y `Views/Components/ProductRowView.swift` |
+| `Text` e `Image` | En casi todas las vistas (íconos SF Symbols), por ejemplo `Views/MenuView.swift` y `Views/Components/ProductRowView.swift` |
 | `TextField` | Cliente, en `Views/NewOrderView.swift` |
 | `Button` | `Views/Components/PrimaryActionButton.swift` (Agregar y Guardar pedido); "+" en `Views/OrdersView.swift` |
 | `Picker` | Producto, en `Views/NewOrderView.swift`; estado, en `Views/OrderDetailView.swift` |
@@ -93,7 +94,7 @@ Las rutas de la app son relativas a `ios/TacoControl/TacoControl/`.
 | `List` o `ScrollView` | `List` en `Views/MenuView.swift` y `Views/OrdersView.swift`; `ScrollView` en `Views/SalesView.swift` |
 | Paleta de máximo 5 colores | `Colores.swift`: `#FFF9F0`, `#222222`, `#276749`, `#E88B36` y `#FFFFFF` |
 | `@State` | `Views/NewOrderView.swift`, `Views/OrdersView.swift` y `Views/OrderDetailView.swift` |
-| SwiftData (local) | `Models/ProductoLocal.swift` y `Models/PedidoLocal.swift` (`@Model`); `TacoControlApp.swift` (`.modelContainer`); los `ViewModel/` guardan ahí lo que responde la API |
+| SwiftData (local) | `Models/ProductoLocal.swift` y `Models/PedidoLocal.swift` (`@Model`); `TacoControlApp.swift` (`.modelContainer`); `ViewModel/MenuViewModel.swift` y `ViewModel/PedidosViewModel.swift` guardan ahí lo que responde la API |
 | API REST (remota) | App: `Services/TacoService.swift` y `Services/APIConfig.swift`. Servidor: `backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`, en Railway (`README_DEPLOY.md`) |
 | Proyecto completo en Xcode | `ios/TacoControl/TacoControl.xcodeproj` |
 | Propuesta, maquetado en Figma y logotipo | Pendientes: `docs/PROPUESTA.md`, `docs/FIGMA_GUIA.md` y `docs/logo.svg` |
