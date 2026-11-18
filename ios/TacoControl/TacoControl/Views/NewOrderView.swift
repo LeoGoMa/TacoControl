@@ -96,6 +96,8 @@ struct NewOrderView: View {
                 productoSeleccionado = productos.first?.id
             }
         }
+        // La hoja es otra presentación y puede no heredar el modo claro de HomeView
+        .preferredColorScheme(.light)
     }
 
     private func agregar() {

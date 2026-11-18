@@ -5,13 +5,18 @@ struct OrderDetailView: View {
     let pedido: PedidoLocal
     @ObservedObject var vm: PedidosViewModel
     @Environment(\.modelContext) private var context
+    @State private var estadoElegido: EstadoPedido?
 
-    // Muestra siempre el estado guardado: si el PATCH falla no hay nada que revertir
+    // Mientras se guarda muestra lo elegido; al terminar vuelve a lo guardado, así que si el PATCH falla regresa solo
     private var estado: Binding<EstadoPedido> {
         Binding(
-            get: { EstadoPedido(rawValue: pedido.estado) ?? .pending },
+            get: { estadoElegido ?? EstadoPedido(rawValue: pedido.estado) ?? .pending },
             set: { nuevo in
-                Task { _ = await vm.cambiarEstado(pedido, a: nuevo, context: context) }
+                estadoElegido = nuevo
+                Task {
+                    _ = await vm.cambiarEstado(pedido, a: nuevo, context: context)
+                    estadoElegido = nil
+                }
             }
         )
     }
