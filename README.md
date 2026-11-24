@@ -8,6 +8,7 @@ App iOS para una taquería: menú, pedidos y ventas del día. La app (SwiftUI + 
 - `backend-netbeans/`: la API (Maven).
 - `ios/TacoControl/`: el proyecto de Xcode.
 - `README_DEPLOY.md`: el despliegue en Railway paso a paso.
+- `docs/`: la propuesta (`PROPUESTA.md`), la documentación de la API (`API.md`), la guía para el maquetado en Figma (`FIGMA_GUIA.md`) y el logotipo (`logo.svg`).
 
 ## 2. Abrir en NetBeans
 
@@ -95,9 +96,9 @@ Las rutas de la app son relativas a `ios/TacoControl/TacoControl/`.
 | Paleta de máximo 5 colores | `Colores.swift`: `#FFF9F0`, `#222222`, `#276749`, `#E88B36` y `#FFFFFF` |
 | `@State` | `Views/NewOrderView.swift`, `Views/OrdersView.swift` y `Views/OrderDetailView.swift` |
 | SwiftData (local) | `Models/ProductoLocal.swift` y `Models/PedidoLocal.swift` (`@Model`); `TacoControlApp.swift` (`.modelContainer`); `ViewModel/MenuViewModel.swift` y `ViewModel/PedidosViewModel.swift` guardan ahí lo que responde la API |
-| API REST (remota) | App: `Services/TacoService.swift` y `Services/APIConfig.swift`. Servidor: `backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`, en Railway (`README_DEPLOY.md`) |
+| API REST (remota) | App: `Services/TacoService.swift` y `Services/APIConfig.swift`. Servidor: `backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`, en Railway (`README_DEPLOY.md`). Endpoints con ejemplos: `docs/API.md` |
 | Proyecto completo en Xcode | `ios/TacoControl/TacoControl.xcodeproj` |
-| Propuesta, maquetado en Figma y logotipo | Pendientes: `docs/PROPUESTA.md`, `docs/FIGMA_GUIA.md` y `docs/logo.svg` |
+| Propuesta, maquetado en Figma y logotipo | Propuesta con problemática y justificación: `docs/PROPUESTA.md`. Logotipo: `docs/logo.svg`. El archivo de Figma lo construye Leo siguiendo `docs/FIGMA_GUIA.md` (logotipo, paleta, componentes y pantallas) |
 | Fecha de entrega | 30 de noviembre de 2026 |
 
 ## 6. Guion de demostración (2 minutos)
