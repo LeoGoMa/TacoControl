@@ -1,6 +1,6 @@
 # TacoControl
 
-Proyecto final de Desarrollo en iOS. Equipo: Leonel Alessandro González Martínez, Luis David Santoyo Romero, Eduardo Emiliano Yepez Marquez y Dominik Caleb Moreno Hernandez.
+Proyecto final de Desarrollo en iOS. Equipo: Leonel Alessandro González Martínez, Luis David Santoyo Romero, Eduardo Emiliano Yépez Márquez y Dominik Caleb Moreno Hernández.
 
 ## 1. Qué es
 

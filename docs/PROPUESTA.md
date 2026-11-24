@@ -6,8 +6,8 @@ Equipo:
 
 - Leonel Alessandro González Martínez
 - Luis David Santoyo Romero
-- Eduardo Emiliano Yepez Marquez
-- Dominik Caleb Moreno Hernandez
+- Eduardo Emiliano Yépez Márquez
+- Dominik Caleb Moreno Hernández
 
 ![Logotipo de TacoControl](logo.svg)
 
