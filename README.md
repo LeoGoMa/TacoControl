@@ -17,11 +17,13 @@ App iOS para una taquería: menú, pedidos y ventas del día. La app (SwiftUI + 
 1. Levantar la base local, con Docker Desktop encendido. En Git Bash, desde `backend-netbeans/`:
 
    ```bash
-   cp .env.example .env    # solo la primera vez; cambia "cambia-esto" por una contraseña
+   cp .env.example .env    # solo la primera vez; luego edita el .env (ver abajo)
    bash pruebas/local.sh db
    ```
 
-   Sale `Base lista en localhost:5432`, con las tablas y los 3 productos de `sql/`. En esta PC el `.env` ya existe. El Tomcat de NetBeans toma `DB_USER` y `DB_PASSWORD` de `C:\CatalinaBaseNew\bin\setenv.bat`, así que deben coincidir con los del `.env`. Para borrar la base y empezar de cero: `bash pruebas/local.sh reset-db`.
+   Antes de levantar la base, en el `.env` cambia "cambia-esto" por una contraseña en las dos líneas (`POSTGRES_PASSWORD` y `DB_PASSWORD`), la misma en ambas: si no coinciden, la API local no se conecta a la base (`/health` responde 503). Si la cambias cuando la base ya existe, corre `bash pruebas/local.sh reset-db`.
+
+   Sale `Base lista en localhost:5432`, con las tablas y los 3 productos de `sql/`. En la PC de desarrollo el `.env` ya existe. El Tomcat de NetBeans toma `DB_USER` y `DB_PASSWORD` de `C:\CatalinaBaseNew\bin\setenv.bat`, así que deben coincidir con los del `.env`. Para borrar la base y empezar de cero: `bash pruebas/local.sh reset-db`.
 
 2. File → Open Project → `backend-netbeans`. Run, con el servidor Tomcat 11 de `C:\CatalinaBaseNew`.
 3. Abrir `http://localhost:8080/tacocontrol/health`. La URL base local es `http://localhost:8080/tacocontrol`; por ejemplo, los productos están en `http://localhost:8080/tacocontrol/api/products`.
@@ -35,7 +37,7 @@ La app siempre usa la nube. Para apuntarla a la PC, sigue el comentario de `ios/
 **Pasar el código a la Mac**, una de dos:
 
 - Con GitHub: el repo privado es `https://github.com/LeoGoMa/TacoControl`. Hay que iniciar sesión en GitHub en la Mac: en el navegador, Code → Download ZIP; o en Xcode, Settings → Accounts → agregar GitHub y luego Integrate → Clone; o `git clone https://github.com/LeoGoMa/TacoControl.git` con un token personal como contraseña.
-- Sin GitHub: copiar `C:\Users\Leo\Downloads\TacoControl_<fecha>.zip` por USB o por la nube y descomprimirlo.
+- Sin GitHub: copiar el zip del proyecto (`TacoControl_<fecha>.zip`) por USB o por la nube y descomprimirlo.
 
 **Correr:**
 
@@ -55,9 +57,9 @@ La app siempre usa la nube. Para apuntarla a la PC, sigue el comentario de `ios/
 4. En Finder, copia de `ios/TacoControl/TacoControl/` las carpetas `Models`, `Services`, `ViewModel` y `Views`, y los archivos `TacoControlApp.swift` y `Colores.swift`, a la carpeta `TacoControl` del proyecto nuevo (la que tiene `Assets.xcassets`). Xcode 16 los agrega solo; si no aparecen, arrástralos al navegador de Xcode con el target TacoControl marcado.
 5. `Cmd+R`.
 
-## 4. Lista para la sesión en la Mac
+## 4. Prueba manual en la Mac
 
-En orden. Si el paso 1 falla, salta al paso 8.
+En orden. Si no compila, ve al paso 8.
 
 1. **Compila:** `Cmd+R` y la app abre en la pestaña Menú.
 2. **Menú:** se ven 3 tacos (Pastor $18.00, Bistec $22.00 y Suadero $20.00). Al tocar uno se abre su detalle.
@@ -69,13 +71,8 @@ En orden. Si el paso 1 falla, salta al paso 8.
    - En Pedidos, "+", arma un pedido y toca "Guardar pedido": sale en rojo "Sin conexión: no se pudo guardar" y la hoja sigue abierta. No la cierres.
    - Enciende el Wi-Fi, espera unos segundos y toca "Guardar pedido" otra vez: se crea **un solo** pedido, sin duplicado en la lista.
 7. **"Solo pendientes":** actívalo en Pedidos. El pedido entregado desaparece y queda, al menos, el del paso 6.
-8. **Si hay errores de compilación:**
-   - `Cmd+5` (Issue Navigator), clic en la lista, `Cmd+A`, `Cmd+C` y pégalo en `errores_xcode.txt`. En TextEdit, antes de guardar, `Cmd+Shift+T` lo convierte a texto normal.
-   - Si la app corre pero algo no carga, copia también la consola de Xcode (`Cmd+Shift+Y` para verla; clic, `Cmd+A`, `Cmd+C`) y pégala en el mismo archivo. En Debug, la app escribe ahí los errores al leer el JSON ("No se pudo leer ...").
-   - Si algo no se deja copiar, toma una captura de pantalla (`Cmd+Shift+4`).
-   - Trae el archivo de vuelta por USB (o cualquier copia: correo o nube).
-   - Solo si clonaste con git, también puedes hacer push. Antes, en la carpeta del repo, corre `git config user.name "LeoGoMa"` y `git config user.email "<tu correo de GitHub, el mismo de la PC>"` para que el commit salga a tu nombre. Al hacer push, git pide como contraseña un token que hay que crear antes desde la PC (GitHub → Settings → Developer settings → Personal access tokens, permiso `repo`).
-9. **Capturas para la entrega:** en el simulador, `Cmd+S` guarda una captura en el Escritorio. Toma las 3 pestañas (Menú, Pedidos y Ventas); de paso, el detalle de un pedido y la hoja de nuevo pedido.
+8. **Si hay errores de compilación:** `Cmd+5` (Issue Navigator) para verlos. Si la app corre pero algo no carga, la consola de Xcode (`Cmd+Shift+Y`) muestra en Debug los errores al leer el JSON ("No se pudo leer ...").
+9. **Capturas para la entrega:** en el simulador, `Cmd+S` guarda una captura en el Escritorio. Toma las 6 pantallas de `docs/FIGMA_GUIA.md`: las 3 pestañas (Menú, Pedidos y Ventas), el detalle de un producto, el detalle de un pedido y la hoja de nuevo pedido.
 
 ## 5. Checklist de la rúbrica
 
@@ -119,7 +116,7 @@ Antes de la demo, no corras `probar_api.py` contra la nube (ver sección 7).
 
 Desde `backend-netbeans/`:
 
-- **JUnit:** `mvn -q test` (17 pruebas). En NetBeans: clic derecho en el proyecto → Test. En esta PC `mvn` no está en el PATH:
+- **JUnit:** `mvn -q test` (17 pruebas). En NetBeans: clic derecho en el proyecto → Test. Si `mvn` no está en el PATH, usa el que trae NetBeans (rutas de la PC de desarrollo):
 
   ```bash
   JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-21-Full" "/c/Program Files/NetBeans-25/netbeans/java/maven/bin/mvn" -q test

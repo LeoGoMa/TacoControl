@@ -30,7 +30,7 @@ API REST de TacoControl. La usa la app iOS para leer el menú, registrar pedidos
 - **Dinero en centavos**, como entero: `1800` son $18.00 MXN. Así no hay errores de redondeo.
 - **Fechas** en ISO-8601 con desplazamiento, en la zona del negocio (`America/Mexico_City`) y sin fracciones de segundo: `"2026-11-24T16:14:43-06:00"`.
 - **Ids:** UUID en su forma canónica de 36 caracteres. El id de un pedido lo genera la app.
-- **Errores:** siempre `{"error":"mensaje en español"}`, con el código HTTP que corresponde, salvo `/health`, que con la base caída responde `{"status":"error","database":"error"}`.
+- **Errores:** `{"error":"mensaje en español"}`, con el código HTTP que corresponde. Excepciones: `/health`, que con la base caída responde `{"status":"error","database":"error"}`, y los errores poco comunes que genera Jersey, como el `406`, que conservan su mensaje en inglés.
 
 ## 4. Códigos de respuesta
 
@@ -41,6 +41,7 @@ API REST de TacoControl. La usa la app iOS para leer el menú, registrar pedidos
 | `400 Bad Request` | Id que no es UUID, `status` inválido, JSON inválido o un pedido que no cumple las reglas. |
 | `404 Not Found` | El producto, el pedido o la ruta no existen. |
 | `405 Method Not Allowed` | La ruta existe pero no acepta ese método, por ejemplo `DELETE`. |
+| `406 Not Acceptable` | El cliente pide un formato que no es JSON, por ejemplo `Accept: text/plain`. Lo genera Jersey y el mensaje queda en inglés: `{"error":"HTTP 406 Not Acceptable"}`. La app no lo provoca. |
 | `409 Conflict` | Ya existe un pedido con ese id y otro contenido. |
 | `415 Unsupported Media Type` | `POST` o `PATCH` sin `Content-Type: application/json`. |
 | `500 Internal Server Error` | Falló la base de datos. El mensaje es genérico y el detalle queda en el log del servidor. |
