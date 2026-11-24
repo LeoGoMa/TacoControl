@@ -10,7 +10,7 @@ API REST de TacoControl. La usa la app iOS para leer el menú, registrar pedidos
 | Local, NetBeans (Tomcat de la PC) | `http://localhost:8080/tacocontrol` |
 | Local, Docker (`bash pruebas/local.sh api`, ver `README.md`) | `http://localhost:18080` |
 
-- Las rutas son las mismas después de la URL base, y las respuestas son idénticas: en la nube corre la misma imagen Docker que en local.
+- Las rutas son las mismas después de la URL base, y las respuestas son idénticas: la nube y la PC corren el mismo código y el mismo Dockerfile.
 - La API no tiene autenticación. Es un proyecto escolar y la base solo tiene datos ficticios.
 
 ## 2. Sobre los ejemplos
@@ -30,7 +30,7 @@ API REST de TacoControl. La usa la app iOS para leer el menú, registrar pedidos
 - **Dinero en centavos**, como entero: `1800` son $18.00 MXN. Así no hay errores de redondeo.
 - **Fechas** en ISO-8601 con desplazamiento, en la zona del negocio (`America/Mexico_City`) y sin fracciones de segundo: `"2026-11-24T16:14:43-06:00"`.
 - **Ids:** UUID en su forma canónica de 36 caracteres. El id de un pedido lo genera la app.
-- **Errores:** siempre `{"error":"mensaje en español"}`, con el código HTTP que corresponde.
+- **Errores:** siempre `{"error":"mensaje en español"}`, con el código HTTP que corresponde, salvo `/health`, que con la base caída responde `{"status":"error","database":"error"}`.
 
 ## 4. Códigos de respuesta
 
@@ -231,6 +231,7 @@ Respuesta `201` (con formato para leerla; la API responde en una sola línea):
 | `{"id":"…0002","items":[{"productId":"P1","quantity":1},{"productId":"P1","quantity":2}]}` | `{"error":"Producto repetido en el pedido: 0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b01"}` |
 | `{"id":"…0002","items":[{"productId":"abc","quantity":1}]}` | `{"error":"productId inválido: abc"}` |
 | `{"id":"…0002","customerName":"<61 letras x>","items":[{"productId":"P1","quantity":1}]}` | `{"error":"customerName no puede exceder 60 caracteres"}` |
+| `{"id":"…0002","customerName":"Mesa\u00003","items":[{"productId":"P1","quantity":1}]}` (carácter nulo) | `{"error":"customerName contiene un carácter no permitido"}` |
 
 Un producto inactivo da el mismo mensaje que uno inexistente, `Producto no disponible: <id>` (`OrderRules.java`); las semillas no traen productos inactivos para probarlo.
 
@@ -355,7 +356,7 @@ curl -s -X DELETE http://localhost:8080/tacocontrol/api/orders/00000000-0000-400
 
 **Fallas de la base de datos (`500`).** Estos mensajes salen del código (`backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`). No se provocaron para esta guía, porque habría que apagar la base:
 
-| Endpoint | Respuesta `500` |
+| Endpoint | Respuesta |
 | --- | --- |
 | `GET /api/products`, `GET /api/products/{id}` | `{"error":"No se pudieron consultar los productos"}` |
 | `GET /api/orders`, `GET /api/orders/{id}` | `{"error":"No se pudieron consultar los pedidos"}` |

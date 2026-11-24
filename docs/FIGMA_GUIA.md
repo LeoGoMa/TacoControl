@@ -64,6 +64,7 @@ La app usa la fuente del sistema, **SF Pro**: SF Pro Display desde 20 pt y SF Pr
 | Título de barra | SF Pro Text Semibold | 17 / 22 | "Menú", "Pedidos", "Ventas", "Nuevo pedido" |
 | Headline | SF Pro Text Semibold | 17 / 22 | Nombres, precios, totales, "Solo pendientes", "Disponible", títulos de las métricas, fecha en Ventas |
 | Body | SF Pro Text Regular | 17 / 22 | Artículos, campos de la hoja, "Cancelar", botón atrás |
+| Body Bold | SF Pro Text Bold | 17 / 22 | Título de `PrimaryActionButton`: "Agregar", "Guardar pedido" |
 | Subheadline Bold | SF Pro Text Bold | 15 / 20 | Texto del aviso "Sin conexión" |
 | Encabezado de sección | SF Pro Text Regular | 13 / 18 | "CLIENTE", "ARTÍCULOS", "FECHAS"; iOS los pone en mayúsculas y en texto secundario |
 | Caption | SF Pro Text Regular | 12 / 16 | "2 artículos · 24 nov, 4:14 p.m." |
@@ -131,7 +132,7 @@ Cada uno lleva el nombre de su archivo en `ios/TacoControl/TacoControl/Views/Com
 - Variantes:
   - **Normal.**
   - **Deshabilitado:** iOS lo pinta gris, por ejemplo cuando el pedido no tiene artículos.
-  - **Cargando:** en lugar del contenido, el indicador de actividad de iOS en `blanco`.
+  - **Cargando:** el botón se ve gris, igual que deshabilitado, porque se desactiva mientras guarda. En lugar del ícono y el título lleva el indicador de actividad de iOS.
 - Se usa con "Agregar" (`plus`) y "Guardar pedido" (`tray.and.arrow.down`).
 
 ### SummaryMetricCard (tarjeta de métrica)
@@ -229,8 +230,8 @@ Seis marcos de 393 × 852, en este orden. En las listas, iOS agrupa las filas en
 - **Formulario:**
   1. **CLIENTE:** el campo de texto con el texto de ayuda "Cliente (opcional)" en gris claro. En el ejemplo ya dice "Mesa 4".
   2. **AGREGAR ARTÍCULO:**
-     - Fila "Producto": a la derecha, "Bistec · $22.00" y las flechas `chevron.up.chevron.down` en texto secundario. Es el Picker; empieza en el primer producto por nombre.
-     - Fila "Cantidad: 1": a la derecha, el Stepper de iOS (94 × 32), con "−" y "+".
+     - Fila "Producto": a la derecha, "Pastor · $18.00" y las flechas `chevron.up.chevron.down` en texto secundario. Es el Picker: al abrir la hoja empieza en el primer producto por nombre (Bistec), y después de "Agregar" se queda con el último elegido.
+     - Fila "Cantidad: 2": a la derecha, el Stepper de iOS (94 × 32), con "−" y "+". Después de "Agregar" conserva la cantidad.
      - Fila con `PrimaryActionButton` "Agregar" (`plus`).
   3. **ARTÍCULOS:**
      - "2 × Pastor", y a la derecha "$36.00" en texto secundario.
