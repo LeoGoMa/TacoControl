@@ -10,7 +10,7 @@ API REST de TacoControl. La usa la app iOS para leer el menú, registrar pedidos
 | Local, NetBeans (Tomcat de la PC) | `http://localhost:8080/tacocontrol` |
 | Local, Docker (`bash pruebas/local.sh api`, ver `README.md`) | `http://localhost:18080` |
 
-- Las rutas son las mismas después de la URL base, y las respuestas son idénticas: la nube y la PC corren el mismo código y el mismo Dockerfile.
+- Las rutas son las mismas después de la URL base, y las respuestas son idénticas: las tres corren el mismo código (en la nube y en Docker, con el mismo Dockerfile).
 - La API no tiene autenticación. Es un proyecto escolar y la base solo tiene datos ficticios.
 
 ## 2. Sobre los ejemplos
@@ -354,7 +354,7 @@ curl -s -X DELETE http://localhost:8080/tacocontrol/api/orders/00000000-0000-400
 # {"error":"Método no permitido"}           (405)
 ```
 
-**Fallas de la base de datos (`500`).** Estos mensajes salen del código (`backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`). No se provocaron para esta guía, porque habría que apagar la base:
+**Fallas de la base de datos (`500`, y `503` en `/health`).** Estos mensajes salen del código (`backend-netbeans/src/main/java/org/lasalle/tacocontrol/rest/`). No se provocaron para esta guía, porque habría que apagar la base:
 
 | Endpoint | Respuesta |
 | --- | --- |

@@ -1,5 +1,7 @@
 # TacoControl
 
+Proyecto final de Desarrollo en iOS. Equipo: Leonel Alessandro González Martínez, Luis David Santoyo Romero, Eduardo Emiliano Yepez Marquez y Dominik Caleb Moreno Hernandez.
+
 ## 1. Qué es
 
 App iOS para una taquería: menú, pedidos y ventas del día. La app (SwiftUI + SwiftData, iOS 17) guarda una copia local en SwiftData y se sincroniza con una API REST en Java (Jersey + PostgreSQL) desplegada en Railway. Todos los datos son ficticios.

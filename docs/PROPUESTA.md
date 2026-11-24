@@ -1,6 +1,13 @@
 # TacoControl — Propuesta
 
-Proyecto final · Desarrollo Móvil para Internet · Entrega: 30 de noviembre de 2026
+Proyecto final · Desarrollo en iOS · Entrega: 30 de noviembre de 2026
+
+Equipo:
+
+- Leonel Alessandro González Martínez
+- Luis David Santoyo Romero
+- Eduardo Emiliano Yepez Marquez
+- Dominik Caleb Moreno Hernandez
 
 ![Logotipo de TacoControl](logo.svg)
 
