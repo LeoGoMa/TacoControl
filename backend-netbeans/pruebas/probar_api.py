@@ -59,48 +59,14 @@ class Health(unittest.TestCase):
         self.assertIn("error", cuerpo)
 
 
-PASTOR = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b01"
-
-
-class Productos(unittest.TestCase):
-
-    def test_lista_activos_ordenados(self):
-        estado, cuerpo = get("/api/products")
-        self.assertEqual(estado, 200)
-        self.assertEqual([p["name"] for p in cuerpo], ["Bistec", "Pastor", "Suadero"])
-        self.assertEqual([p["priceCents"] for p in cuerpo], [2200, 1800, 2000])
-        self.assertTrue(all(p["isActive"] is True for p in cuerpo))
-
-    def test_detalle_por_id(self):
-        estado, cuerpo = get("/api/products/" + PASTOR)
-        self.assertEqual(estado, 200)
-        self.assertEqual(cuerpo["name"], "Pastor")
-        self.assertEqual(cuerpo["priceCents"], 1800)
-        estado, cuerpo = get("/api/products/" + PASTOR.upper())
-        self.assertEqual(estado, 200)
-        self.assertEqual(cuerpo["name"], "Pastor")
-
-    def test_detalle_inexistente_404(self):
-        estado, cuerpo = get("/api/products/" + nuevo_id())
-        self.assertEqual(estado, 404)
-        self.assertIn("error", cuerpo)
-
-    def test_detalle_id_invalido_400(self):
-        estado, cuerpo = get("/api/products/abc")
-        self.assertEqual(estado, 400)
-        self.assertIn("error", cuerpo)
-        estado, cuerpo = get("/api/products/1-2-3-4-5")
-        self.assertEqual(estado, 400)
-        self.assertIn("error", cuerpo)
-
-
-BISTEC = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b02"
+TACO_PASTOR = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d01"
+TACO_BISTEC = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d02"
 CLIENTE = "Prueba automática"
 
 
 def cuerpo(id_pedido, cliente, articulos):
     return {"id": id_pedido, "customerName": cliente,
-            "items": [{"productId": p, "quantity": c} for p, c in articulos]}
+            "items": [{"dishId": p, "quantity": c} for p, c in articulos]}
 
 
 class Pedidos(unittest.TestCase):
@@ -116,18 +82,18 @@ class Pedidos(unittest.TestCase):
         return [p["id"] for p in lista]
 
     def test_crear_calcula_total_en_servidor(self):
-        datos = cuerpo(nuevo_id(), CLIENTE + " Mesa 3", [(PASTOR, 2), (BISTEC, 1)])
+        datos = cuerpo(nuevo_id(), CLIENTE + " Mesa 3", [(TACO_PASTOR, 2), (TACO_BISTEC, 1)])
         datos["totalCents"] = 1
         pedido = self.crear(datos)
         self.assertEqual(pedido["totalCents"], 5800)
         self.assertEqual(pedido["status"], "pending")
         self.assertIsNone(pedido["deliveredAt"])
         self.assertRegex(pedido["createdAt"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
-        lineas = [(a["productName"], a["lineTotalCents"]) for a in pedido["items"]]
-        self.assertEqual(lineas, [("Bistec", 2200), ("Pastor", 3600)])
+        lineas = [(a["dishName"], a["lineTotalCents"]) for a in pedido["items"]]
+        self.assertEqual(lineas, [("Taco de bistec", 2200), ("Taco de pastor", 3600)])
 
     def test_reintento_mismo_id_devuelve_el_mismo(self):
-        datos = cuerpo(nuevo_id(), CLIENTE + " reintento", [(PASTOR, 1)])
+        datos = cuerpo(nuevo_id(), CLIENTE + " reintento", [(TACO_PASTOR, 1)])
         primero = self.crear(datos)
         estado, segundo = post("/api/orders", datos)
         self.assertEqual(estado, 200, segundo)
@@ -137,7 +103,7 @@ class Pedidos(unittest.TestCase):
 
     def test_reintento_con_uuid_en_mayusculas(self):
         id_pedido = nuevo_id()
-        datos = cuerpo(id_pedido.upper(), CLIENTE + " mayúsculas", [(PASTOR.upper(), 1)])
+        datos = cuerpo(id_pedido.upper(), CLIENTE + " mayúsculas", [(TACO_PASTOR.upper(), 1)])
         pedido = self.crear(datos)
         self.assertEqual(pedido["id"], id_pedido.lower())
         self.assertEqual(post("/api/orders", datos)[0], 200)
@@ -145,13 +111,13 @@ class Pedidos(unittest.TestCase):
 
     def test_mismo_id_contenido_distinto_409(self):
         id_pedido = nuevo_id()
-        self.crear(cuerpo(id_pedido, CLIENTE + " 409", [(PASTOR, 1)]))
-        estado, respuesta = post("/api/orders", cuerpo(id_pedido, CLIENTE + " 409", [(PASTOR, 2)]))
+        self.crear(cuerpo(id_pedido, CLIENTE + " 409", [(TACO_PASTOR, 1)]))
+        estado, respuesta = post("/api/orders", cuerpo(id_pedido, CLIENTE + " 409", [(TACO_PASTOR, 2)]))
         self.assertEqual(estado, 409, respuesta)
         self.assertIn("error", respuesta)
 
     def test_consultar_por_id_y_lista_filtrada(self):
-        pedido = self.crear(cuerpo(nuevo_id(), CLIENTE + " consulta", [(PASTOR, 1), (BISTEC, 2)]))
+        pedido = self.crear(cuerpo(nuevo_id(), CLIENTE + " consulta", [(TACO_PASTOR, 1), (TACO_BISTEC, 2)]))
         estado, leido = get("/api/orders/" + pedido["id"])
         self.assertEqual(estado, 200, leido)
         self.assertEqual(leido, pedido)
@@ -174,13 +140,13 @@ class Pedidos(unittest.TestCase):
     def test_validaciones_400(self):
         casos = [
             cuerpo(nuevo_id(), CLIENTE, []),
-            cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 0)]),
-            cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 100)]),
-            cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 1), (PASTOR.upper(), 2)]),
+            cuerpo(nuevo_id(), CLIENTE, [(TACO_PASTOR, 0)]),
+            cuerpo(nuevo_id(), CLIENTE, [(TACO_PASTOR, 100)]),
+            cuerpo(nuevo_id(), CLIENTE, [(TACO_PASTOR, 1), (TACO_PASTOR.upper(), 2)]),
             cuerpo(nuevo_id(), CLIENTE, [(nuevo_id(), 1)]),
-            cuerpo(nuevo_id(), CLIENTE.ljust(61, "x"), [(PASTOR, 1)]),
-            cuerpo(nuevo_id(), CLIENTE + " \u0000", [(PASTOR, 1)]),
-            cuerpo("abc", CLIENTE, [(PASTOR, 1)]),
+            cuerpo(nuevo_id(), CLIENTE.ljust(61, "x"), [(TACO_PASTOR, 1)]),
+            cuerpo(nuevo_id(), CLIENTE + " \u0000", [(TACO_PASTOR, 1)]),
+            cuerpo("abc", CLIENTE, [(TACO_PASTOR, 1)]),
         ]
         for datos in casos:
             with self.subTest(datos=datos):
@@ -191,26 +157,26 @@ class Pedidos(unittest.TestCase):
     def test_cliente_vacio_es_null(self):
         # Sin nombre no se puede borrar por nombre; este prefijo de id lo marca como de prueba
         id_pedido = "00000000-0000-4000-8000-" + uuid.uuid4().hex[:12]
-        pedido = self.crear(cuerpo(id_pedido, "   ", [(PASTOR, 1)]))
+        pedido = self.crear(cuerpo(id_pedido, "   ", [(TACO_PASTOR, 1)]))
         self.assertIsNone(pedido["customerName"])
 
     def test_cliente_con_acentos_y_emoji(self):
         nombre = CLIENTE + " Doña Lupe 🌮"
-        datos = cuerpo(nuevo_id(), nombre, [(PASTOR, 1)])
+        datos = cuerpo(nuevo_id(), nombre, [(TACO_PASTOR, 1)])
         self.assertEqual(self.crear(datos)["customerName"], nombre)
         self.assertEqual(get("/api/orders/" + datos["id"])[1]["customerName"], nombre)
         self.assertEqual(post("/api/orders", datos)[0], 200)
 
     def test_cuerpos_raros_dan_400(self):
         def con(**cambios):
-            datos = cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 1)])
+            datos = cuerpo(nuevo_id(), CLIENTE, [(TACO_PASTOR, 1)])
             datos.update(cambios)
             return json.dumps(datos)
 
         raros = [
             "", "null", "{",
-            con(items=[{"productId": PASTOR, "quantity": 2.5}]),
-            con(items=[{"productId": PASTOR, "quantity": "dos"}]),
+            con(items=[{"dishId": TACO_PASTOR, "quantity": 2.5}]),
+            con(items=[{"dishId": TACO_PASTOR, "quantity": "dos"}]),
             con(items={}),
         ]
         for texto in raros:
@@ -220,7 +186,7 @@ class Pedidos(unittest.TestCase):
                 self.assertIn("error", respuesta)
 
     def test_tipo_de_contenido_incorrecto_415(self):
-        estado, respuesta = post("/api/orders", cuerpo(nuevo_id(), CLIENTE, [(PASTOR, 1)]), tipo="text/plain")
+        estado, respuesta = post("/api/orders", cuerpo(nuevo_id(), CLIENTE, [(TACO_PASTOR, 1)]), tipo="text/plain")
         self.assertEqual(estado, 415)
         self.assertIn("error", respuesta)
 
@@ -236,7 +202,7 @@ class EstadoYVentas(unittest.TestCase):
         return ventas
 
     def crear(self, cliente):
-        estado, pedido = post("/api/orders", cuerpo(nuevo_id(), CLIENTE + " " + cliente, [(PASTOR, 2), (BISTEC, 1)]))
+        estado, pedido = post("/api/orders", cuerpo(nuevo_id(), CLIENTE + " " + cliente, [(TACO_PASTOR, 2), (TACO_BISTEC, 1)]))
         self.assertEqual(estado, 201, pedido)
         self.assertEqual(pedido["totalCents"], 5800)
         return pedido

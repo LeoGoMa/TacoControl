@@ -1,23 +1,23 @@
 package org.lasalle.tacocontrol.model;
 
 public class NewOrderItem {
-    private String productId;
+    private String dishId;
     private int quantity;
 
     public NewOrderItem() {
     }
 
-    public NewOrderItem(String productId, int quantity) {
-        this.productId = productId;
+    public NewOrderItem(String dishId, int quantity) {
+        this.dishId = dishId;
         this.quantity = quantity;
     }
 
-    public String getProductId() {
-        return productId;
+    public String getDishId() {
+        return dishId;
     }
 
-    public void setProductId(String productId) {
-        this.productId = productId;
+    public void setDishId(String dishId) {
+        this.dishId = dishId;
     }
 
     public int getQuantity() {

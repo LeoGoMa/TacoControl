@@ -16,13 +16,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.lasalle.tacocontrol.controller.DishController;
 import org.lasalle.tacocontrol.controller.OrderController;
 import org.lasalle.tacocontrol.controller.OrderRules;
-import org.lasalle.tacocontrol.controller.ProductController;
+import org.lasalle.tacocontrol.model.Dish;
 import org.lasalle.tacocontrol.model.NewOrderItem;
 import org.lasalle.tacocontrol.model.NewOrderRequest;
 import org.lasalle.tacocontrol.model.Order;
-import org.lasalle.tacocontrol.model.Product;
 
 @Path("api/orders")
 public class OrderRest {
@@ -113,15 +113,15 @@ public class OrderRest {
             }
             Set<UUID> ids = new HashSet<>();
             for (NewOrderItem item : req.getItems()) {
-                ids.add(UUID.fromString(item.getProductId()));
+                ids.add(UUID.fromString(item.getDishId()));
             }
-            Map<UUID, Product> productos = new ProductController().getPorIds(ids);
-            mensaje = OrderRules.productosNoDisponibles(req, productos);
+            Map<UUID, Dish> platillos = new DishController().getDisponiblesPorIds(ids);
+            mensaje = OrderRules.platillosNoDisponibles(req, platillos);
             if (mensaje != null) {
                 return Respuestas.error(Response.Status.BAD_REQUEST, mensaje);
             }
             try {
-                controller.insertar(OrderRules.armarPedido(req, productos));
+                controller.insertar(OrderRules.armarPedido(req, platillos));
             } catch (SQLException e) {
                 // 23505: otra petición con el mismo id se guardó primero
                 guardado = "23505".equals(e.getSQLState()) ? controller.getPedido(id) : null;

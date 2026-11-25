@@ -31,7 +31,7 @@ public class OrderController {
 
     public void insertar(Order pedido) throws SQLException {
         String sqlPedido = "INSERT INTO orders (id, customer_name, status, total_cents) VALUES (?, ?, ?, ?);";
-        String sqlArticulo = "INSERT INTO order_items (id, order_id, product_id, product_name_snapshot, unit_price_cents, quantity, line_total_cents) VALUES (?, ?, ?, ?, ?, ?, ?);";
+        String sqlArticulo = "INSERT INTO order_items (id, order_id, dish_id, dish_name_snapshot, unit_price_cents, quantity, line_total_cents) VALUES (?, ?, ?, ?, ?, ?, ?);";
         UUID id = UUID.fromString(pedido.getId());
         try (Connection conn = new ConnectionPostgres().open()) {
             conn.setAutoCommit(false);
@@ -45,8 +45,8 @@ public class OrderController {
                 for (OrderItem item : pedido.getItems()) {
                     pstmArticulo.setObject(1, UUID.fromString(item.getId()));
                     pstmArticulo.setObject(2, id);
-                    pstmArticulo.setObject(3, UUID.fromString(item.getProductId()));
-                    pstmArticulo.setString(4, item.getProductName());
+                    pstmArticulo.setObject(3, UUID.fromString(item.getDishId()));
+                    pstmArticulo.setString(4, item.getDishName());
                     pstmArticulo.setInt(5, item.getUnitPriceCents());
                     pstmArticulo.setInt(6, item.getQuantity());
                     pstmArticulo.setInt(7, item.getLineTotalCents());
@@ -77,10 +77,10 @@ public class OrderController {
         Map<UUID, Order> pedidos = new LinkedHashMap<>();
         ZoneId zona = BusinessTime.zona();
         String sql = "SELECT o.id, o.customer_name, o.status, o.total_cents, o.created_at, o.delivered_at, "
-                + "i.id AS item_id, i.product_id, i.product_name_snapshot, i.unit_price_cents, i.quantity, i.line_total_cents "
+                + "i.id AS item_id, i.dish_id, i.dish_name_snapshot, i.unit_price_cents, i.quantity, i.line_total_cents "
                 + "FROM orders o JOIN order_items i ON i.order_id = o.id "
                 + filtro
-                + "ORDER BY o.created_at DESC, o.id, i.product_name_snapshot;";
+                + "ORDER BY o.created_at DESC, o.id, i.dish_name_snapshot;";
         try (Connection conn = new ConnectionPostgres().open();
                 PreparedStatement pstm = conn.prepareStatement(sql)) {
             if (valor != null) {
@@ -103,8 +103,8 @@ public class OrderController {
                     }
                     pedido.getItems().add(new OrderItem(
                             rs.getString("item_id"),
-                            rs.getString("product_id"),
-                            rs.getString("product_name_snapshot"),
+                            rs.getString("dish_id"),
+                            rs.getString("dish_name_snapshot"),
                             rs.getInt("unit_price_cents"),
                             rs.getInt("quantity"),
                             rs.getInt("line_total_cents")));

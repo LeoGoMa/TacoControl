@@ -2,8 +2,8 @@ package org.lasalle.tacocontrol.model;
 
 public class OrderItem {
     private String id;
-    private String productId;
-    private String productName;
+    private String dishId;
+    private String dishName;
     private int unitPriceCents;
     private int quantity;
     private int lineTotalCents;
@@ -11,10 +11,10 @@ public class OrderItem {
     public OrderItem() {
     }
 
-    public OrderItem(String id, String productId, String productName, int unitPriceCents, int quantity, int lineTotalCents) {
+    public OrderItem(String id, String dishId, String dishName, int unitPriceCents, int quantity, int lineTotalCents) {
         this.id = id;
-        this.productId = productId;
-        this.productName = productName;
+        this.dishId = dishId;
+        this.dishName = dishName;
         this.unitPriceCents = unitPriceCents;
         this.quantity = quantity;
         this.lineTotalCents = lineTotalCents;
@@ -28,20 +28,20 @@ public class OrderItem {
         this.id = id;
     }
 
-    public String getProductId() {
-        return productId;
+    public String getDishId() {
+        return dishId;
     }
 
-    public void setProductId(String productId) {
-        this.productId = productId;
+    public void setDishId(String dishId) {
+        this.dishId = dishId;
     }
 
-    public String getProductName() {
-        return productName;
+    public String getDishName() {
+        return dishName;
     }
 
-    public void setProductName(String productName) {
-        this.productName = productName;
+    public void setDishName(String dishName) {
+        this.dishName = dishName;
     }
 
     public int getUnitPriceCents() {
