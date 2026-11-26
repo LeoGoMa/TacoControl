@@ -16,8 +16,8 @@ enum EstadoPedido: String, CaseIterable, Identifiable {
 
 struct OrderItem: Codable, Identifiable {
     let id: UUID
-    let productId: UUID
-    let productName: String
+    let dishId: UUID
+    let dishName: String
     let unitPriceCents: Int
     let quantity: Int
     let lineTotalCents: Int
@@ -34,7 +34,7 @@ struct Order: Codable, Identifiable {
 }
 
 struct NewOrderItem: Codable {
-    let productId: UUID
+    let dishId: UUID
     let quantity: Int
 }
 

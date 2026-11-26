@@ -7,6 +7,6 @@ struct TacoControlApp: App {
         WindowGroup {
             HomeView()
         }
-        .modelContainer(for: [ProductoLocal.self, PedidoLocal.self])
+        .modelContainer(for: [CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self])
     }
 }

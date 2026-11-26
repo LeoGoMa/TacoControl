@@ -17,8 +17,24 @@ private struct RespuestaError: Codable {
 }
 
 final class TacoService {
+    func obtenerCarnes() async throws -> [Meat] {
+        try await pedir("/api/meats")
+    }
+
     func obtenerProductos() async throws -> [Product] {
         try await pedir("/api/products")
+    }
+
+    func obtenerPlatillos() async throws -> [Dish] {
+        try await pedir("/api/dishes")
+    }
+
+    func cambiarCarne(id: UUID, activa: Bool) async throws -> Meat {
+        try await pedir("/api/meats/\(id.uuidString)", metodo: "PATCH", cuerpo: json(CambioActivo(isActive: activa)))
+    }
+
+    func cambiarProducto(id: UUID, activo: Bool) async throws -> Product {
+        try await pedir("/api/products/\(id.uuidString)", metodo: "PATCH", cuerpo: json(CambioActivo(isActive: activo)))
     }
 
     func obtenerPedidos() async throws -> [Order] {
