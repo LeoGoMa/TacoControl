@@ -51,6 +51,9 @@ struct CarneDetailView: View {
         .onAppear {
             vm.mensajeError = nil
         }
+        .onDisappear {
+            vm.mensajeError = nil
+        }
     }
 }
 

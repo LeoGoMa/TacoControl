@@ -51,6 +51,9 @@ struct ProductoDetailView: View {
         .onAppear {
             vm.mensajeError = nil
         }
+        .onDisappear {
+            vm.mensajeError = nil
+        }
     }
 }
 
