@@ -269,10 +269,9 @@ GRINGA_PASTOR = PREFIJO + "5d10"
 class Menu(unittest.TestCase):
 
     def tearDown(self):
-        for id_carne in CARNES:
-            self.assertEqual(patch("/api/meats/" + id_carne, {"isActive": True})[0], 200)
-        for id_producto in PRODUCTOS:
-            self.assertEqual(patch("/api/products/" + id_producto, {"isActive": True})[0], 200)
+        estados = [patch("/api/meats/" + id_carne, {"isActive": True})[0] for id_carne in CARNES]
+        estados += [patch("/api/products/" + id_producto, {"isActive": True})[0] for id_producto in PRODUCTOS]
+        self.assertEqual(estados, [200] * 8)
 
     def lista(self, ruta):
         estado, lista = get(ruta)
