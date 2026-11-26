@@ -256,6 +256,99 @@ class EstadoYVentas(unittest.TestCase):
         self.assertIn("error", respuesta)
 
 
+PREFIJO = "0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c"
+PASTOR = PREFIJO + "5b01"
+SUADERO = PREFIJO + "5b03"
+CARNES = [PREFIJO + "5b0" + str(n) for n in range(1, 4)]
+GRINGA = PREFIJO + "5c04"
+PRODUCTOS = [PREFIJO + "5c0" + str(n) for n in range(1, 6)]
+TACO_SUADERO = PREFIJO + "5d03"
+GRINGA_PASTOR = PREFIJO + "5d10"
+
+
+class Menu(unittest.TestCase):
+
+    def tearDown(self):
+        for id_carne in CARNES:
+            self.assertEqual(patch("/api/meats/" + id_carne, {"isActive": True})[0], 200)
+        for id_producto in PRODUCTOS:
+            self.assertEqual(patch("/api/products/" + id_producto, {"isActive": True})[0], 200)
+
+    def lista(self, ruta):
+        estado, lista = get(ruta)
+        self.assertEqual(estado, 200, lista)
+        return lista
+
+    def desactivar(self, ruta):
+        estado, respuesta = patch(ruta, {"isActive": False})
+        self.assertEqual(estado, 200, respuesta)
+        self.assertFalse(respuesta["isActive"])
+
+    def no_disponible(self, id_platillo):
+        estado, respuesta = post("/api/orders", cuerpo(nuevo_id(), CLIENTE + " menú", [(id_platillo, 1)]))
+        self.assertEqual(estado, 400, respuesta)
+        self.assertEqual(respuesta["error"], "Platillo no disponible: " + id_platillo)
+
+    def test_carnes(self):
+        carnes = self.lista("/api/meats")
+        self.assertEqual([c["name"] for c in carnes], ["Bistec", "Pastor", "Suadero"])
+        self.assertTrue(all(c["isActive"] is True for c in carnes))
+
+    def test_productos(self):
+        productos = self.lista("/api/products")
+        self.assertEqual([p["name"] for p in productos], ["Gringa", "Quesadilla", "Taco", "Torta", "Volcán"])
+        self.assertTrue(all(p["isActive"] is True for p in productos))
+
+    def test_platillos(self):
+        platillos = self.lista("/api/dishes")
+        self.assertEqual(len(platillos), 15)
+        precios = {p["name"]: p["priceCents"] for p in platillos}
+        self.assertEqual(precios["Torta de pastor"], 6000)
+        self.assertEqual(precios["Taco de bistec"], 2200)
+        self.assertEqual(precios["Volcán de suadero"], 3200)
+        for p in platillos:
+            self.assertIn(p["productId"], PRODUCTOS)
+            self.assertIn(p["meatId"], CARNES)
+
+    def test_desactivar_carne_bloquea_sus_platillos(self):
+        self.desactivar("/api/meats/" + SUADERO)
+        self.no_disponible(TACO_SUADERO)
+        estado, pedido = post("/api/orders", cuerpo(nuevo_id(), CLIENTE + " menú", [(TACO_PASTOR, 1)]))
+        self.assertEqual(estado, 201, pedido)
+
+    def test_desactivar_producto_bloquea_sus_platillos(self):
+        self.desactivar("/api/products/" + GRINGA)
+        self.no_disponible(GRINGA_PASTOR)
+        self.assertEqual(len(self.lista("/api/dishes")), 15)
+
+    def test_reintento_tras_desactivar_da_200(self):
+        datos = cuerpo(nuevo_id(), CLIENTE + " reintento menú", [(TACO_SUADERO, 1)])
+        estado, primero = post("/api/orders", datos)
+        self.assertEqual(estado, 201, primero)
+        self.desactivar("/api/meats/" + SUADERO)
+        estado, segundo = post("/api/orders", datos)
+        self.assertEqual(estado, 200, segundo)
+        self.assertEqual(segundo["createdAt"], primero["createdAt"])
+
+    def test_patch_cuerpos_invalidos_400_y_no_cambian(self):
+        raros = ["", "null", "{}", "[]", "{", '{"isActive":"no"}', '{"isActive":null}', '{"isActive":1}']
+        for texto in raros:
+            with self.subTest(cuerpo=texto):
+                estado, respuesta = patch("/api/meats/" + PASTOR, texto)
+                self.assertEqual(estado, 400, respuesta)
+                self.assertEqual(respuesta, {"error": "isActive debe ser true o false"})
+        pastor = [c for c in self.lista("/api/meats") if c["id"] == PASTOR][0]
+        self.assertTrue(pastor["isActive"])
+
+    def test_patch_inexistente_404_e_id_invalido_400(self):
+        for ruta, mensaje in [("/api/meats/", "Carne no encontrada"), ("/api/products/", "Producto no encontrado")]:
+            with self.subTest(ruta=ruta):
+                estado, respuesta = patch(ruta + nuevo_id(), {"isActive": True})
+                self.assertEqual((estado, respuesta), (404, {"error": mensaje}))
+                estado, respuesta = patch(ruta + "abc", {"isActive": True})
+                self.assertEqual((estado, respuesta), (400, {"error": "id inválido"}))
+
+
 if __name__ == "__main__":
     BASE_URL = sys.argv[1].rstrip("/")
     unittest.main(argv=[sys.argv[0]] + sys.argv[2:])

@@ -3,16 +3,14 @@ package org.lasalle.tacocontrol.model;
 public class Product {
     private String id;
     private String name;
-    private int priceCents;
     private boolean isActive;
 
     public Product() {
     }
 
-    public Product(String id, String name, int priceCents, boolean isActive) {
+    public Product(String id, String name, boolean isActive) {
         this.id = id;
         this.name = name;
-        this.priceCents = priceCents;
         this.isActive = isActive;
     }
 
@@ -30,14 +28,6 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public int getPriceCents() {
-        return priceCents;
-    }
-
-    public void setPriceCents(int priceCents) {
-        this.priceCents = priceCents;
     }
 
     public boolean isActive() {

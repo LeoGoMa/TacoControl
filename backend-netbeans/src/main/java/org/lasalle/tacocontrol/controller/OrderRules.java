@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -96,7 +97,7 @@ public class OrderRules {
     }
 
     public static String nombrePlatillo(String producto, String carne) {
-        return producto + " de " + carne.toLowerCase();
+        return producto + " de " + carne.toLowerCase(Locale.ROOT);
     }
 
     public static boolean esUuid(String texto) {
