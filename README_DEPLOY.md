@@ -70,7 +70,7 @@ ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes $U@ssh.railway.com 'psq
 ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes $U@ssh.railway.com 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < sql/02_seed.sql
 ```
 
-Salida: tres `CREATE TABLE` y dos `CREATE INDEX`, y luego `INSERT 0 3`. Las variables `$POSTGRES_USER` y `$POSTGRES_DB` se expanden dentro del contenedor, así que ninguna credencial pasa por la terminal.
+Salida: tres `CREATE TABLE` y dos `CREATE INDEX`, y luego `INSERT 0 3`. Esa fue la primera carga, con 3 tablas; la base actual tiene 5 (sección 5). Las variables `$POSTGRES_USER` y `$POSTGRES_DB` se expanden dentro del contenedor, así que ninguna credencial pasa por la terminal.
 
 La llave se queda registrada hasta la limpieza del paso 4 y se quita al final.
 
@@ -145,6 +145,96 @@ railway ssh keys remove '<huella SHA256:...>'
 
 Si después se crean más pedidos de prueba, por ejemplo con los `curl` de abajo, se repite la limpieza: `railway ssh keys add ...`, la línea `U=...`, el `ssh ... < sql/03_limpiar_pruebas.sql` y `railway ssh keys remove ...`.
 
+## 5. Recrear la base con 5 tablas
+
+El 2026-11-26 la nube pasó de 3 tablas (`products`, `orders`, `order_items`) a 5 (`meats`, `products`, `dishes`, `orders`, `order_items`). Antes se guardó la versión que ya funcionó en la Mac:
+
+```bash
+git tag v1-probada-mac 8471e44
+git push origin v1-probada-mac
+git archive --format zip -o "/c/Users/Leo/Downloads/TacoControl_v1_probada_mac.zip" v1-probada-mac
+```
+
+Las semillas nuevas llevan acentos ("Volcán"), así que todos los archivos se cargaron con `PGCLIENTENCODING=UTF8`. Los pedidos que había en la nube se perdieron.
+
+```bash
+railway ssh keys add --key "$(cygpath -w ~/.ssh/id_ed25519.pub)"
+U=$(railway ssh config -s Postgres --dry-run | awk '$1=="User"{print $2}')
+S='PGCLIENTENCODING=UTF8 psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+
+ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes $U@ssh.railway.com 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\dt"'
+# order_items, orders y products
+
+echo "DROP TABLE IF EXISTS order_items, orders, products CASCADE;" | ssh -o BatchMode=yes $U@ssh.railway.com "$S"
+# DROP TABLE
+ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/01_schema.sql
+# CREATE TABLE x5 y CREATE INDEX x4
+ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/02_seed.sql
+# INSERT 0 3, INSERT 0 5 e INSERT 0 15
+```
+
+`01_schema.sql` usa `CREATE TABLE IF NOT EXISTS`, por eso el `DROP` va primero.
+
+Despliegue y revisión:
+
+```bash
+railway up --service api --ci
+# Deploy complete
+curl -s https://api-production-665e5e4a.up.railway.app/health
+# {"status":"ok","database":"ok"}
+curl -s https://api-production-665e5e4a.up.railway.app/api/dishes
+# 15 platillos
+```
+
+Pruebas e2e:
+
+```bash
+python pruebas/probar_api.py https://api-production-665e5e4a.up.railway.app -v
+```
+
+Resultado: `Ran 25 tests` y `OK`, en las clases `EstadoYVentas`, `Health`, `Menu` y `Pedidos`. Antes hubo tres corridas: dos fallaron con `urlopen error _ssl.c:993: The handshake operation timed out` en 4 pruebas cada una, y de la otra no se guardó la salida. Los logs de la API no tenían errores, y `railway logs --service api --http --since 30m` no mostró respuestas 5xx ni peticiones lentas: esas peticiones nunca llegaron a Railway. Era la red de esta computadora (1 de 60 `curl` seguidos también falló). La cuarta corrida, sin cambiar nada, salió `OK`.
+
+Limpieza y revisión final:
+
+```bash
+ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/03_limpiar_pruebas.sql
+# DELETE 35
+railway ssh keys list
+railway ssh keys remove '<huella SHA256:...>'
+```
+
+Después de limpiar: `/api/orders` da `[]`, las 3 carnes y los 5 productos de `/api/meats` y `/api/products` tienen `"isActive": true`, y `/api/dishes` tiene 15 platillos. `railway ssh keys list` dice `No SSH keys registered with Railway.`
+
+## 6. Regresar a la versión probada en la Mac
+
+Solo si la versión de 5 tablas falla y hay que volver a la que ya funcionó en la Mac. **No se ha ejecutado.** Borra los pedidos y el menú de la nube. La app de iOS también tiene que ser la de esa versión, porque la de 5 tablas usa otras rutas.
+
+Desde la raíz del repo, se saca la versión etiquetada en otra carpeta:
+
+```bash
+git worktree add ../TacoControl-v1 v1-probada-mac
+cd ../TacoControl-v1/backend-netbeans
+railway link -p 030ac3bd-e9b7-44c4-937b-743d2e398d00 -e production -s api
+```
+
+La carpeta nueva no está ligada a Railway; `railway link` con esas tres opciones la liga sin preguntar (se probó en otra carpeta). Luego, con el mismo método de la sección 5:
+
+```bash
+railway ssh keys add --key "$(cygpath -w ~/.ssh/id_ed25519.pub)"
+U=$(railway ssh config -s Postgres --dry-run | awk '$1=="User"{print $2}')
+S='PGCLIENTENCODING=UTF8 psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+
+echo "DROP TABLE IF EXISTS order_items, orders, dishes, products, meats CASCADE;" | ssh -o BatchMode=yes $U@ssh.railway.com "$S"
+ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/01_schema.sql
+ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/02_seed.sql
+railway up --service api --ci
+curl -s https://api-production-665e5e4a.up.railway.app/health
+railway ssh keys list
+railway ssh keys remove '<huella SHA256:...>'
+```
+
+Si no hay acceso al repo, la misma versión está en `C:\Users\Leo\Downloads\TacoControl_v1_probada_mac.zip`: se descomprime y se sigue desde el `railway link`, dentro de su `backend-netbeans`.
+
 ## Logs
 
 ```bash
@@ -159,12 +249,13 @@ railway logs --service api --build      # logs de construcción
 URL=https://api-production-665e5e4a.up.railway.app
 
 curl -s "$URL/health"
+curl -s "$URL/api/meats"
 curl -s "$URL/api/products"
-curl -s "$URL/api/products/0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b01"
+curl -s "$URL/api/dishes"
 
-# Crear un pedido; el servidor calcula el total (5800)
+# Crear un pedido con 2 tacos de pastor y 1 de bistec; el servidor calcula el total (5800)
 curl -s -X POST "$URL/api/orders" -H 'Content-Type: application/json' \
-  -d '{"id":"00000000-0000-4000-8000-000000000001","customerName":"Mesa 3","items":[{"productId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b01","quantity":2},{"productId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b02","quantity":1}]}'
+  -d '{"id":"00000000-0000-4000-8000-000000000001","customerName":"Mesa 3","items":[{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d01","quantity":2},{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d02","quantity":1}]}'
 
 curl -s "$URL/api/orders/00000000-0000-4000-8000-000000000001"
 curl -s -X PATCH "$URL/api/orders/00000000-0000-4000-8000-000000000001/status" -H 'Content-Type: application/json' -d '{"status":"delivered"}'
