@@ -5,6 +5,7 @@ struct OrderDetailView: View {
     let pedido: PedidoLocal
     @ObservedObject var vm: PedidosViewModel
     @Environment(\.modelContext) private var context
+    @Query(sort: \ArticuloLocal.nombre) private var todosLosArticulos: [ArticuloLocal]
     @State private var estadoElegido: EstadoPedido?
 
     // Mientras se guarda muestra lo elegido; al terminar vuelve a lo guardado, así que si el PATCH falla regresa solo
@@ -21,6 +22,10 @@ struct OrderDetailView: View {
         )
     }
 
+    private var articulos: [ArticuloLocal] {
+        todosLosArticulos.filter { $0.pedidoId == pedido.id }
+    }
+
     var body: some View {
         List {
             Section {
@@ -33,21 +38,19 @@ struct OrderDetailView: View {
                 .disabled(vm.cargando)
 
                 if let mensaje = vm.mensajeError {
-                    Text(mensaje)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+                    MensajeError(texto: mensaje)
                 }
             }
             .listRowBackground(Color.blanco)
 
             Section("Artículos") {
-                ForEach(pedido.articulos) { articulo in
+                ForEach(articulos) { articulo in
                     HStack {
-                        Text("\(articulo.quantity) × \(articulo.productName)")
+                        Text("\(articulo.cantidad) × \(articulo.nombre)")
                             .foregroundStyle(.carbon)
                         Spacer()
-                        Text(articulo.lineTotalCents.comoPesos)
-                            .foregroundStyle(.secondary)
+                        Text(articulo.totalLineaCentavos.comoPesos)
+                            .foregroundStyle(Color.carbon.opacity(0.6))
                     }
                 }
                 HStack {
@@ -82,12 +85,12 @@ struct OrderDetailView: View {
 
 #Preview {
     // SwiftData necesita un contenedor antes de crear el pedido
-    let container = try! ModelContainer(for: ProductoLocal.self, PedidoLocal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-    let articulos = [
-        OrderItem(id: UUID(), productId: UUID(), productName: "Pastor", unitPriceCents: 1800, quantity: 2, lineTotalCents: 3600),
-        OrderItem(id: UUID(), productId: UUID(), productName: "Bistec", unitPriceCents: 2200, quantity: 1, lineTotalCents: 2200)
-    ]
-    let pedido = PedidoLocal(id: UUID(), cliente: "Mesa 3", estado: "pending", totalCentavos: 5800, creado: Date(), entregado: nil, articulosJSON: (try? JSONEncoder().encode(articulos)) ?? Data())
+    let container = try! ModelContainer(for: CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let pedido = PedidoLocal(id: UUID(), cliente: "Mesa 3", estado: "pending", totalCentavos: 17400, creado: Date(), entregado: nil)
+    container.mainContext.insert(pedido)
+    container.mainContext.insert(ArticuloLocal(id: UUID(), pedidoId: pedido.id, platilloId: UUID(), nombre: "Torta de pastor", precioUnitarioCentavos: 6000, cantidad: 2, totalLineaCentavos: 12000))
+    container.mainContext.insert(ArticuloLocal(id: UUID(), pedidoId: pedido.id, platilloId: UUID(), nombre: "Taco de bistec", precioUnitarioCentavos: 2200, cantidad: 1, totalLineaCentavos: 2200))
+    container.mainContext.insert(ArticuloLocal(id: UUID(), pedidoId: pedido.id, platilloId: UUID(), nombre: "Volcán de suadero", precioUnitarioCentavos: 3200, cantidad: 1, totalLineaCentavos: 3200))
 
     return NavigationStack {
         OrderDetailView(pedido: pedido, vm: PedidosViewModel())

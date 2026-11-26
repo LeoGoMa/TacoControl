@@ -7,16 +7,24 @@ struct NewOrderView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(filter: #Predicate<ProductoLocal> { $0.activo == true }, sort: \ProductoLocal.nombre)
     private var productos: [ProductoLocal]
+    @Query(filter: #Predicate<CarneLocal> { $0.activa == true }, sort: \CarneLocal.nombre)
+    private var carnes: [CarneLocal]
+    @Query private var platillos: [PlatilloLocal]
 
     // Un solo id por hoja: si se reintenta, el servidor reconoce el mismo pedido y no lo duplica
     @State private var idPedido = UUID()
     @State private var cliente = ""
     @State private var productoSeleccionado: UUID?
+    @State private var carneSeleccionada: UUID?
     @State private var cantidad = 1
     @State private var lineas: [LineaNueva] = []
 
     private var total: Int {
         lineas.reduce(0) { $0 + $1.precioCentavos * $1.cantidad }
+    }
+
+    private var platilloElegido: PlatilloLocal? {
+        platillos.first { $0.productoId == productoSeleccionado && $0.carneId == carneSeleccionada }
     }
 
     var body: some View {
@@ -30,15 +38,29 @@ struct NewOrderView: View {
                 Section("Agregar artículo") {
                     Picker("Producto", selection: $productoSeleccionado) {
                         ForEach(productos) { producto in
-                            Text("\(producto.nombre) · \(producto.precioCentavos.comoPesos)")
+                            Text(producto.nombre)
                                 .tag(Optional(producto.id))
+                        }
+                    }
+                    Picker("Carne", selection: $carneSeleccionada) {
+                        ForEach(carnes) { carne in
+                            Text(carne.nombre)
+                                .tag(Optional(carne.id))
+                        }
+                    }
+                    if let platillo = platilloElegido {
+                        HStack {
+                            Text(platillo.nombre)
+                            Spacer()
+                            Text(platillo.precioCentavos.comoPesos)
+                                .foregroundStyle(Color.carbon.opacity(0.6))
                         }
                     }
                     Stepper("Cantidad: \(cantidad)", value: $cantidad, in: 1...99)
                     PrimaryActionButton(titulo: "Agregar", icono: "plus", cargando: false) {
                         agregar()
                     }
-                    .disabled(productoSeleccionado == nil)
+                    .disabled(platilloElegido == nil)
                 }
                 .listRowBackground(Color.blanco)
 
@@ -48,7 +70,7 @@ struct NewOrderView: View {
                             Text("\(linea.cantidad) × \(linea.nombre)")
                             Spacer()
                             Text((linea.precioCentavos * linea.cantidad).comoPesos)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.carbon.opacity(0.6))
                         }
                     }
                     .onDelete { indices in
@@ -72,9 +94,7 @@ struct NewOrderView: View {
                     .disabled(lineas.isEmpty || vm.cargando)
                 } footer: {
                     if let mensaje = vm.mensajeError {
-                        Text(mensaje)
-                            .font(.callout)
-                            .foregroundStyle(.red)
+                        MensajeError(texto: mensaje)
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -95,6 +115,7 @@ struct NewOrderView: View {
             .onAppear {
                 vm.mensajeError = nil
                 productoSeleccionado = productos.first?.id
+                carneSeleccionada = carnes.first?.id
             }
         }
         // La hoja es otra presentación y puede no heredar el modo claro de HomeView
@@ -104,12 +125,12 @@ struct NewOrderView: View {
     }
 
     private func agregar() {
-        guard let producto = productos.first(where: { $0.id == productoSeleccionado }) else { return }
+        guard let platillo = platilloElegido else { return }
 
-        if let indice = lineas.firstIndex(where: { $0.productId == producto.id }) {
+        if let indice = lineas.firstIndex(where: { $0.platilloId == platillo.id }) {
             lineas[indice].cantidad = min(lineas[indice].cantidad + cantidad, 99)
         } else {
-            lineas.append(LineaNueva(productId: producto.id, nombre: producto.nombre, precioCentavos: producto.precioCentavos, cantidad: cantidad))
+            lineas.append(LineaNueva(platilloId: platillo.id, nombre: platillo.nombre, precioCentavos: platillo.precioCentavos, cantidad: cantidad))
         }
     }
 
@@ -118,7 +139,7 @@ struct NewOrderView: View {
         let pedido = NewOrderRequest(
             id: idPedido,
             customerName: nombre.isEmpty ? nil : nombre,
-            items: lineas.map { NewOrderItem(productId: $0.productId, quantity: $0.cantidad) }
+            items: lineas.map { NewOrderItem(dishId: $0.platilloId, quantity: $0.cantidad) }
         )
 
         if await vm.crear(pedido, context: context) {
@@ -128,19 +149,25 @@ struct NewOrderView: View {
 }
 
 private struct LineaNueva: Identifiable {
-    let productId: UUID
+    let platilloId: UUID
     let nombre: String
     let precioCentavos: Int
     var cantidad: Int
 
-    var id: UUID { productId }
+    var id: UUID { platilloId }
 }
 
 #Preview {
-    // SwiftData necesita un contenedor antes de crear los productos
-    let container = try! ModelContainer(for: ProductoLocal.self, PedidoLocal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-    container.mainContext.insert(ProductoLocal(id: UUID(), nombre: "Pastor", precioCentavos: 1800, activo: true))
-    container.mainContext.insert(ProductoLocal(id: UUID(), nombre: "Suadero", precioCentavos: 2000, activo: true))
+    // SwiftData necesita un contenedor antes de crear el menú
+    let container = try! ModelContainer(for: CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let taco = ProductoLocal(id: UUID(), nombre: "Taco", activo: true)
+    let torta = ProductoLocal(id: UUID(), nombre: "Torta", activo: true)
+    let pastor = CarneLocal(id: UUID(), nombre: "Pastor", activa: true)
+    container.mainContext.insert(taco)
+    container.mainContext.insert(torta)
+    container.mainContext.insert(pastor)
+    container.mainContext.insert(PlatilloLocal(id: UUID(), productoId: taco.id, carneId: pastor.id, nombre: "Taco de pastor", precioCentavos: 1800))
+    container.mainContext.insert(PlatilloLocal(id: UUID(), productoId: torta.id, carneId: pastor.id, nombre: "Torta de pastor", precioCentavos: 6000))
 
     return NewOrderView(vm: PedidosViewModel())
         .modelContainer(container)

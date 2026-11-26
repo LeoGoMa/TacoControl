@@ -5,6 +5,7 @@ struct OrdersView: View {
     @StateObject private var vm = PedidosViewModel()
     @Environment(\.modelContext) private var context
     @Query(sort: \PedidoLocal.creado, order: .reverse) private var pedidos: [PedidoLocal]
+    @Query private var articulos: [ArticuloLocal]
     @State private var soloPendientes = false
     @State private var mostrarNuevo = false
 
@@ -20,9 +21,7 @@ struct OrdersView: View {
                 }
 
                 if let mensaje = vm.mensajeError {
-                    Text(mensaje)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+                    MensajeError(texto: mensaje)
                         .padding([.horizontal, .top])
                 }
 
@@ -39,7 +38,7 @@ struct OrdersView: View {
                     NavigationLink {
                         OrderDetailView(pedido: pedido, vm: vm)
                     } label: {
-                        OrderCardView(cliente: pedido.cliente, estado: pedido.estado, totalCentavos: pedido.totalCentavos, creado: pedido.creado, numeroArticulos: pedido.articulos.count)
+                        OrderCardView(cliente: pedido.cliente, estado: pedido.estado, totalCentavos: pedido.totalCentavos, creado: pedido.creado, numeroArticulos: articulos.filter { $0.pedidoId == pedido.id }.count)
                     }
                     .listRowBackground(Color.blanco)
                 }
@@ -81,5 +80,5 @@ struct OrdersView: View {
 
 #Preview {
     OrdersView()
-        .modelContainer(for: [ProductoLocal.self, PedidoLocal.self], inMemory: true)
+        .modelContainer(for: [CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self], inMemory: true)
 }
