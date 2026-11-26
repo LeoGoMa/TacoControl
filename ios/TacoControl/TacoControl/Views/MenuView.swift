@@ -4,8 +4,8 @@ import SwiftData
 struct MenuView: View {
     @StateObject private var vm = MenuViewModel()
     @Environment(\.modelContext) private var context
-    @Query(filter: #Predicate<ProductoLocal> { $0.activo == true }, sort: \ProductoLocal.nombre)
-    private var productos: [ProductoLocal]
+    @Query(sort: \CarneLocal.nombre) private var carnes: [CarneLocal]
+    @Query(sort: \ProductoLocal.nombre) private var productos: [ProductoLocal]
 
     var body: some View {
         NavigationStack {
@@ -29,23 +29,36 @@ struct MenuView: View {
                 }
 
                 if let mensaje = vm.mensajeError {
-                    Text(mensaje)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+                    MensajeError(texto: mensaje)
                         .padding([.horizontal, .top])
                 }
 
-                List(productos) { producto in
-                    NavigationLink {
-                        ProductDetailView(producto: producto)
-                    } label: {
-                        ProductRowView(nombre: producto.nombre, precioCentavos: producto.precioCentavos)
+                List {
+                    Section("Carnes") {
+                        ForEach(carnes) { carne in
+                            NavigationLink {
+                                CarneDetailView(carne: carne, vm: vm)
+                            } label: {
+                                MenuRowView(nombre: carne.nombre, activo: carne.activa)
+                            }
+                        }
+                    }
+                    .listRowBackground(Color.blanco)
+
+                    Section("Productos") {
+                        ForEach(productos) { producto in
+                            NavigationLink {
+                                ProductoDetailView(producto: producto, vm: vm)
+                            } label: {
+                                MenuRowView(nombre: producto.nombre, activo: producto.activo)
+                            }
+                        }
                     }
                     .listRowBackground(Color.blanco)
                 }
                 .scrollContentBackground(.hidden)
                 .overlay {
-                    if vm.cargando && productos.isEmpty {
+                    if vm.cargando && carnes.isEmpty && productos.isEmpty {
                         ProgressView()
                     }
                 }
@@ -65,5 +78,5 @@ struct MenuView: View {
 
 #Preview {
     MenuView()
-        .modelContainer(for: [ProductoLocal.self, PedidoLocal.self], inMemory: true)
+        .modelContainer(for: [CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self], inMemory: true)
 }
