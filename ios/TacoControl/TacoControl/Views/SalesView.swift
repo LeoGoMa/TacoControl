@@ -32,9 +32,7 @@ struct SalesView: View {
                     }
 
                     if let mensaje = vm.mensajeError {
-                        Text(mensaje)
-                            .font(.callout)
-                            .foregroundStyle(.red)
+                        MensajeError(texto: mensaje)
                             .padding([.horizontal, .top])
                     }
 

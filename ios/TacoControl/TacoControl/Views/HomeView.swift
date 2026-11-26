@@ -25,5 +25,5 @@ struct HomeView: View {
 
 #Preview {
     HomeView()
-        .modelContainer(for: [ProductoLocal.self, PedidoLocal.self], inMemory: true)
+        .modelContainer(for: [CarneLocal.self, ProductoLocal.self, PlatilloLocal.self, PedidoLocal.self, ArticuloLocal.self], inMemory: true)
 }

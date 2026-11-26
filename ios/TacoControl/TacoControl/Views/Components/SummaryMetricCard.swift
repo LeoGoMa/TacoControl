@@ -13,7 +13,7 @@ struct SummaryMetricCard: View {
                 .accessibilityHidden(true)
             Text(titulo)
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.carbon.opacity(0.6))
             Text(valor)
                 .font(.system(size: 44, weight: .bold))
                 .foregroundStyle(.verdeTaco)

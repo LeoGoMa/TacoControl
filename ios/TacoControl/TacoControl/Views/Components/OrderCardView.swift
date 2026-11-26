@@ -19,7 +19,7 @@ struct OrderCardView: View {
                     .foregroundStyle(.carbon)
                 Text("\(numeroArticulos) \(numeroArticulos == 1 ? "artículo" : "artículos") · \(creado.comoFecha)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.carbon.opacity(0.6))
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 6) {
