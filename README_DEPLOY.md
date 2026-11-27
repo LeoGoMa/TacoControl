@@ -224,14 +224,17 @@ railway ssh keys add --key "$(cygpath -w ~/.ssh/id_ed25519.pub)"
 U=$(railway ssh config -s Postgres --dry-run | awk '$1=="User"{print $2}')
 S='PGCLIENTENCODING=UTF8 psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
 
-echo "DROP TABLE IF EXISTS order_items, orders, dishes, products, meats CASCADE;" | ssh -o BatchMode=yes $U@ssh.railway.com "$S"
+echo "DROP TABLE IF EXISTS order_items, orders, dishes, products, meats CASCADE;" | ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes $U@ssh.railway.com "$S"
 ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/01_schema.sql
 ssh -o BatchMode=yes $U@ssh.railway.com "$S" < sql/02_seed.sql
 railway up --service api --ci
 curl -s https://api-production-665e5e4a.up.railway.app/health
+curl -s https://api-production-665e5e4a.up.railway.app/api/products
 railway ssh keys list
 railway ssh keys remove '<huella SHA256:...>'
 ```
+
+`/api/products` debe listar Pastor, Bistec y Suadero (el menú de esa versión). Borra la app del simulador antes de correr la versión anterior: su base de SwiftData es otra y no migra.
 
 Si no hay acceso al repo, la misma versión está en `C:\Users\Leo\Downloads\TacoControl_v1_probada_mac.zip`: se descomprime y se sigue desde el `railway link`, dentro de su `backend-netbeans`.
 

@@ -66,14 +66,14 @@ En orden. Si no compila, ve al paso 11. Los errores salen con un triángulo nara
 3. **Menú:** dos secciones, "Carnes" (Bistec, Pastor y Suadero) y "Productos" (Gringa, Quesadilla, Taco, Torta y Volcán). Son 3 carnes × 5 productos = 15 platillos. Al tocar una carne se abre su detalle con el interruptor "Disponible" y sus 5 platillos con precio (Suadero: Gringa de suadero $48.00, Quesadilla de suadero $38.00, Taco de suadero $20.00, Torta de suadero $62.00 y Volcán de suadero $32.00). Al tocar un producto, lo mismo con sus 3 platillos.
 4. **Desactivar desde la app:** en Menú → Suadero, apaga "Disponible". Regresa: Suadero dice "No disponible". En Pedidos, "+": en el Picker "Carne" ya no aparece Suadero. Toca "Cancelar", vuelve a Menú → Suadero y enciéndelo otra vez. Haz lo mismo con el producto Gringa: apagado, no aparece en el Picker "Producto"; al final enciéndelo.
 5. **Desactivar con la hoja abierta:** la hoja de nuevo pedido tapa el Menú, así que esta prueba se hace con la Terminal de la Mac.
-   - En Pedidos, "+". Elige Producto y Carne "Suadero" (por ejemplo "Taco de suadero") y toca "Agregar". No guardes todavía.
+   - En Pedidos, "+". Elige Producto "Taco" y Carne "Suadero" (abajo sale "Taco de suadero $20.00") y toca "Agregar". No guardes todavía.
    - En la Terminal, desactiva Suadero en la nube:
 
      ```bash
      curl -X PATCH -H 'Content-Type: application/json' -d '{"isActive":false}' https://api-production-665e5e4a.up.railway.app/api/meats/0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5b03
      ```
 
-   - En la app toca "Guardar pedido": sale el error "Platillo no disponible: <id del platillo>" (el id puede salir en mayúsculas) y la hoja sigue abierta.
+   - En la app toca "Guardar pedido": sale el error "Platillo no disponible: <id del platillo>" (el id sale en mayúsculas) y la hoja sigue abierta.
    - Reactívalo con el mismo comando y `true` en lugar de `false`. Revisa que las 3 carnes digan `"isActive":true` con `curl https://api-production-665e5e4a.up.railway.app/api/meats`.
    - Toca "Guardar pedido" otra vez: ahora sí se guarda. Luego, en Menú, jala hacia abajo para recargar.
 6. **Nuevo pedido:** en Pedidos, "+". Escribe un cliente, elige un producto y una carne en los dos Picker (abajo sale el platillo con su precio), sube la cantidad con el Stepper y toca "Agregar". Luego "Guardar pedido": la hoja se cierra y el pedido aparece en la lista. Si la hoja de nuevo pedido sale vacía, ve a Menú y jala para recargar.
