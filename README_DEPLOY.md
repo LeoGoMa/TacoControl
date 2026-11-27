@@ -258,10 +258,10 @@ curl -s "$URL/api/dishes"
 
 # Crear un pedido con 2 tacos de pastor y 1 de bistec; el servidor calcula el total (5800)
 curl -s -X POST "$URL/api/orders" -H 'Content-Type: application/json' \
-  -d '{"id":"00000000-0000-4000-8000-000000000001","customerName":"Mesa 3","items":[{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d01","quantity":2},{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d02","quantity":1}]}'
+  -d '{"id":"00000000-0000-4000-8000-000000000003","customerName":"Mesa 3","items":[{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d01","quantity":2},{"dishId":"0b6f3c2e-5a41-4c1e-9d3a-1f2e3d4c5d02","quantity":1}]}'
 
-curl -s "$URL/api/orders/00000000-0000-4000-8000-000000000001"
-curl -s -X PATCH "$URL/api/orders/00000000-0000-4000-8000-000000000001/status" -H 'Content-Type: application/json' -d '{"status":"delivered"}'
+curl -s "$URL/api/orders/00000000-0000-4000-8000-000000000003"
+curl -s -X PATCH "$URL/api/orders/00000000-0000-4000-8000-000000000003/status" -H 'Content-Type: application/json' -d '{"status":"delivered"}'
 curl -s "$URL/api/orders?status=delivered"
 curl -s "$URL/api/sales/today"
 ```

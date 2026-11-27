@@ -137,7 +137,7 @@ En un puesto pequeño de tacos, los pedidos se anotan en papel o se recuerdan de
  line_total_cents    precio × cantidad
 ```
 
-- **Carnes y productos → platillos (1 a N):** cada platillo es la combinación de un producto y una carne, con su propio precio, y la pareja no se repite. Su nombre es producto + " de " + carne: "Torta de pastor".
+- **Carnes y productos → platillos (1 a N):** cada platillo es la combinación de un producto y una carne, con su propio precio, y la pareja no se repite. Su nombre es producto + " de " + carne en minúsculas: "Torta de pastor".
 - **Pedidos → artículos (1 a N):** un pedido tiene uno o más artículos; si se borra el pedido, se borran sus artículos.
 - **Platillos → artículos (1 a N):** cada artículo apunta a su platillo y guarda una copia de su nombre y su precio. Así un pedido viejo no cambia si después cambia el precio o se desactiva algo.
 - **Disponible:** un platillo se puede pedir solo si su carne y su producto tienen `is_active` verdadero.

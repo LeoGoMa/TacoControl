@@ -43,7 +43,7 @@ Variantes con opacidad, que no son colores nuevos:
 - **Texto secundario:** `carbon` al 60 %. Se usa en el resumen de las tarjetas de pedido, los precios de las líneas, "No disponible" y los títulos de las métricas.
 - **Ícono de una fila inactiva:** fondo `carbon` al 60 %.
 
-Lo único que no sale de la paleta lo dibuja iOS en sus controles y la app no lo define: pestañas inactivas, separadores de lista, Toggle apagado, el chevron de las filas y las flechas del Picker. Si usas el kit de iOS, déjalos como vienen; si los dibujas a mano, copia el tono de tu captura.
+Lo que no sale de la paleta lo dibuja iOS en sus controles y la app no lo define, por ejemplo: pestañas inactivas, separadores de lista, Toggle apagado, el chevron de las filas, las flechas del Picker, los encabezados de sección, los valores grises de las filas (como las fechas), el texto de ejemplo de los campos, el Stepper, el control segmentado y el botón deshabilitado. Si usas el kit de iOS, déjalos como vienen; si los dibujas a mano, copia el tono de tu captura.
 
 **Sombras** (Drop shadow, X 0):
 
